@@ -33,6 +33,12 @@ public class QuizController {
         return quizService.getAll(status, title, creatorId);
     }
 
+    /** Les n quiz au score total le plus élevé (n > 0, sinon 400). */
+    @GetMapping("/top")
+    public List<QuizDto> top(@RequestParam(defaultValue = "10") int n) {
+        return quizService.findTopQuiz(n);
+    }
+
     @GetMapping("/{id}")
     public QuizDto getById(@PathVariable Long id) {
         return quizService.getById(id);

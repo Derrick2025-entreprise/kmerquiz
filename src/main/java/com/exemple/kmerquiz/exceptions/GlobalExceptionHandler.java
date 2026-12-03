@@ -24,10 +24,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Partie 8.1 : chaque exception est journalisée UNE seule fois, ici, là où elle est traitée.
- * 4xx (erreur côté client) -> WARN ; erreur inattendue -> ERROR avec la pile d'appels.
- */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -51,7 +47,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({BadCredentialsException.class, UsernameNotFoundException.class})
     public ResponseEntity<Map<String, String>> handleBadCredentials(RuntimeException exception,
                                                                     HttpServletRequest request) {
-        // Le détail (qui, pourquoi) est déjà dans le journal d'audit (LOGIN_FAILURE)
         log.warn("Identifiants refusés ({}) uri={}", exception.getClass().getSimpleName(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Email ou mot de passe incorrect"));
@@ -79,6 +74,14 @@ public class GlobalExceptionHandler {
         log.warn("Règle métier non respectée : {} uri={}", exception.getMessage(), request.getRequestURI());
         return ResponseEntity.badRequest()
                 .body(Map.of("message", exception.getMessage()));
+    }
+
+    // Paramètre refusé par un service (ex. findTopQuiz(n <= 0)) : erreur du client, pas une 500
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException exception,
+                                                                     HttpServletRequest request) {
+        log.warn("Paramètre invalide : {} uri={}", exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
