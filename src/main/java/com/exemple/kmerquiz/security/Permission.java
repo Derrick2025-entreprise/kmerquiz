@@ -14,6 +14,7 @@ public enum Permission {
     QUIZ_READ("quiz:read"),
     QUIZ_UPDATE("quiz:update"),
     QUIZ_DELETE("quiz:delete"),
+    QUIZ_VALIDATE("quiz:validate"), // accordée à ADMIN seulement (EnumSet.allOf dans RoleUser)
     QUESTION_CREATE("question:create"),
     QUESTION_READ("question:read"),
     QUESTION_UPDATE("question:update"),
