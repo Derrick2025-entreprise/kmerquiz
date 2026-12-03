@@ -19,6 +19,8 @@ import com.exemple.kmerquiz.security.CurrentUser;
 import com.exemple.kmerquiz.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +64,19 @@ public class QuizService {
                 .toList();
         log.debug("Recherche de quiz statut={} titre='{}' idCreateur={} -> {} résultat(s)",
                 status, titleFilter, creatorId, result.size());
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public List<QuizDto> findTopQuiz(int n) {
+        if (n <= 0) {
+            throw new IllegalArgumentException("n doit être strictement positif");
+        }
+        List<QuizDto> result = quizRepository
+                .findAll(PageRequest.of(0, n, Sort.by(Sort.Direction.DESC, "totalScore")))
+                .map(this::toDto)
+                .getContent();
+        log.debug("Top quiz n={} -> {} résultat(s)", n, result.size());
         return result;
     }
 
