@@ -15,12 +15,6 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tâche 4.1 – équivalent de QuizRequestDTOValidationTest.
- * Contraintes réelles de QuizRequest : @NotBlank title, @PositiveOrZero totalScore et
- * scoreMin, @Positive nbreQuestion. Le projet n'a ni @Size sur le titre, ni contrainte
- * sur la date de début, ni idUser/codeParty dans le DTO.
- */
 class QuizRequestValidationTest {
     private static Validator validator;
 

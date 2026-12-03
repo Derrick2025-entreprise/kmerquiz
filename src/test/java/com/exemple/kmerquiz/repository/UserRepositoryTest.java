@@ -17,11 +17,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Tâche 5.1 – UserRepositoryTest.
- * Méthodes réelles du projet : existsByEmail et findByEmail (pas de recherche par pseudo
- * ni de requête "sans avatar").
- */
 @DataJpaTest
 @ActiveProfiles("test")
 class UserRepositoryTest {

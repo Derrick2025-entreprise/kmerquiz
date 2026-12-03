@@ -28,11 +28,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Tâche 6.3 – AuthControllerTest.
- * Adaptation : AuthController délègue à AuthService (qui appelle l'AuthenticationManager).
- * On simule donc AuthService : une BadCredentialsException levée par le manager remonte telle quelle.
- */
 @WebMvcTest(AuthController.class)
 @Import({SecurityConfig.class, RestAuthHandlers.class})
 class AuthControllerTest {

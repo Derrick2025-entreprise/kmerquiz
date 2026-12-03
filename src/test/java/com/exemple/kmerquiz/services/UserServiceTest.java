@@ -25,11 +25,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Tâche 2.4 – UserServiceTest.
- * Adaptation : pas de Generator (les id sont générés par la base) ; un doublon
- * d'e-mail lève ResponseStatusException(409) au lieu de DuplicatedRessourceException.
- */
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 

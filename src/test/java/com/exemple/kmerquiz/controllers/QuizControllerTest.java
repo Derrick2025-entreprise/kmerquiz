@@ -33,12 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Tâche 6.1 / 6.2 – QuizControllerTest.
- * Adaptations : routes /api/quizzes (sans v1) ; RestAuthHandlers est importé car SecurityConfig
- * en dépend ; les autorités sont les chaînes de permission ("quiz:read"...), d'où
- * @WithMockUser(authorities = ...) ; les erreurs renvoient {"message": ...} et non un ProblemDetail.
- */
+
 @WebMvcTest(QuizController.class)
 @Import({SecurityConfig.class, RestAuthHandlers.class})
 class QuizControllerTest {
@@ -108,10 +103,10 @@ class QuizControllerTest {
     @DisplayName("Sans authentification -> 401")
     void anyEndpoint_shouldBeRefused_withoutAuthentication() throws Exception {
         mockMvc.perform(get("/api/quizzes"))
-               .andExpect(status().isUnauthorized()); // 401 grâce à l'AuthenticationEntryPoint (TP Journalisation, partie 7)
+               .andExpect(status().isUnauthorized());
     }
 
-    // ---------- Tâche 6.2 ----------
+
 
     @Test
     @WithMockUser(authorities = "quiz:read")
@@ -152,8 +147,6 @@ class QuizControllerTest {
                .andExpect(status().isNoContent());
         verify(quizService).delete(3L);
     }
-
-    // ---------- Tâche 8.3 – TDD : PATCH /api/quizzes/{id}/validate ----------
 
     @Test
     @WithMockUser(authorities = "quiz:validate")

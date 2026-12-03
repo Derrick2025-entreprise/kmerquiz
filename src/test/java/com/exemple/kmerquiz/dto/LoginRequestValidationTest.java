@@ -13,7 +13,6 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Tâche 4.2 – équivalent de LoginRequestDTO : LoginRequest. */
 class LoginRequestValidationTest {
     private static Validator validator;
 

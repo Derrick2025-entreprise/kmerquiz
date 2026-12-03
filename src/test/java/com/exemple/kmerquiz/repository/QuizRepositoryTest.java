@@ -23,12 +23,6 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tâche 5.3 – QuizRepositoryTest.
- * Adaptation : pas de Party ni de Gain. On enregistre un User et trois Quiz, puis on teste
- * la requête @Query search(status, title, creatorId), le tri utilisé par findTopQuiz, et
- * (bonus) le graphe Quiz -> QuizQuestion -> Question -> Category.
- */
 @DataJpaTest
 @ActiveProfiles("test")
 class QuizRepositoryTest {

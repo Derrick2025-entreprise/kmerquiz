@@ -25,11 +25,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Tâche 2.3 – équivalent de PartyServiceTest.
- * Le projet n'a pas de Party : on teste CategoryServiceImpl, le service du package
- * services.impl (équivalent de services.implementations dans le TP).
- */
+
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceImplTest {
 
