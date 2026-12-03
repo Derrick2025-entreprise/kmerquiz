@@ -25,6 +25,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -180,7 +181,11 @@ public class QuizService {
     private void apply(Quiz quiz, QuizRequest r) {
         quiz.setTitle(r.title());
         quiz.setDescription(r.description());
-        quiz.setBeginDate(r.beginDate());
+        if (r.beginDate() != null) {
+            quiz.setBeginDate(r.beginDate());
+        } else if (quiz.getBeginDate() == null) {
+            quiz.setBeginDate(LocalDate.now()); // date de début par défaut ; conservée en modification
+        }
         quiz.setEndDate(r.endDate());
         quiz.setTotalScore(r.totalScore());
         quiz.setScoreMin(r.scoreMin());
@@ -188,8 +193,8 @@ public class QuizService {
         quiz.setTime(r.time());
         if (r.status() != null) {
             quiz.setStatus(r.status());
-        } else if (quiz.getStatus() == null && StatusQuiz.values().length > 0) {
-            quiz.setStatus(StatusQuiz.values()[0]); // premier statut de l'enum par défaut
+        } else if (quiz.getStatus() == null) {
+            quiz.setStatus(StatusQuiz.IN_STANDBY); // un nouveau quiz n'a pas encore commencé
         }
     }
 
