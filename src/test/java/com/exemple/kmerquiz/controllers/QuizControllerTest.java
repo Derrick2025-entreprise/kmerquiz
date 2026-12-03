@@ -52,7 +52,7 @@ class QuizControllerTest {
 
     private QuizDto dto(long id) {
         return new QuizDto(id, "Culture Cameroun", null, null, null, 100.0, 50.0, 10, null,
-                StatusQuiz.IN_STANDBY, 1L, "joueur237", 0);
+                StatusQuiz.IN_STANDBY, 1L, "joueur237", 0, false);
     }
 
     @Test

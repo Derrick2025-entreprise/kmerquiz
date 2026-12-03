@@ -23,6 +23,7 @@ public class Quiz {
     private Double scoreMin;
     @Enumerated(EnumType.STRING)
     private StatusQuiz status;
+    private boolean validated;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_creator")

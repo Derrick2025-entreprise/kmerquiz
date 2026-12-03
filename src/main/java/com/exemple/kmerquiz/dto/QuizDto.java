@@ -18,5 +18,6 @@ public record QuizDto(
         StatusQuiz status,
         Long idCreator,
         String creatorPseudo,
-        long questionCount
+        long questionCount,
+        boolean validated
 ) {}
