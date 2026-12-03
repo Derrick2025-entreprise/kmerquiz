@@ -42,7 +42,7 @@ public class QuizService {
 
     public QuizDto create(QuizRequest request) {
         log.debug("Création d'un quiz titre='{}' nbQuestions={}", request.title(), request.nbreQuestion());
-        validate(request);
+        checkRequest(request);
         Quiz quiz = new Quiz();
         apply(quiz, request);
         UserPrincipal current = CurrentUser.get();
@@ -88,7 +88,7 @@ public class QuizService {
     }
 
     public QuizDto update(Long id, QuizRequest request) {
-        validate(request);
+        checkRequest(request);
         Quiz quiz = findQuiz(id);
         checkCanEdit(quiz);
         apply(quiz, request);
@@ -104,10 +104,7 @@ public class QuizService {
         if (quiz.getStatus() == StatusQuiz.FINISH) {
             throw new BusinessRuleException("Un quiz terminé ne peut plus être validé");
         }
-        if (quiz.getScoreMin() != null && quiz.getTotalScore() != null
-                && quiz.getScoreMin() > quiz.getTotalScore()) {
-            throw new BusinessRuleException("Le score minimum ne peut pas dépasser le score total");
-        }
+        checkScores(quiz.getScoreMin(), quiz.getTotalScore());
         quiz.setValidated(true);
         log.info("Quiz validé idQuiz={}", id);
         return toDto(quiz);
@@ -187,11 +184,15 @@ public class QuizService {
         }
     }
 
-    private void validate(QuizRequest r) {
+    private void checkRequest(QuizRequest r) {
         if (r.beginDate() != null && r.endDate() != null && r.endDate().isBefore(r.beginDate())) {
             throw new BusinessRuleException("La date de fin doit être après la date de début");
         }
-        if (r.scoreMin() != null && r.totalScore() != null && r.scoreMin() > r.totalScore()) {
+        checkScores(r.scoreMin(), r.totalScore());
+    }
+
+    private static void checkScores(Double scoreMin, Double totalScore) {
+        if (scoreMin != null && totalScore != null && scoreMin > totalScore) {
             throw new BusinessRuleException("Le score minimum ne peut pas dépasser le score total");
         }
     }
