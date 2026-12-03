@@ -7,6 +7,7 @@ import com.exemple.kmerquiz.entity.User;
 import com.exemple.kmerquiz.entity.enums.Role;
 import com.exemple.kmerquiz.entity.enums.StatusQuiz;
 import com.exemple.kmerquiz.exceptions.BusinessRuleException;
+import com.exemple.kmerquiz.exceptions.DuplicateResourceException;
 import com.exemple.kmerquiz.exceptions.ResourceNotFoundException;
 import com.exemple.kmerquiz.repository.QuizQuestionRepository;
 import com.exemple.kmerquiz.repository.QuizRepository;
@@ -105,6 +106,7 @@ class QuizServiceTest {
         verify(quizRepository).save(captor.capture());
         Quiz saved = captor.getValue();
         assertThat(saved.getStatus()).isEqualTo(StatusQuiz.IN_STANDBY);
+        assertThat(saved.isValidated()).isFalse();
         assertThat(saved.getBeginDate()).isNotNull();
         assertThat(saved.getCreatedBy()).isSameAs(user);
     }
@@ -202,5 +204,74 @@ class QuizServiceTest {
         assertThat(dto.idCreator()).isEqualTo(1L);
         assertThat(dto.creatorPseudo()).isEqualTo("joueur237");
         assertThat(dto.questionCount()).isEqualTo(3L);
+    }
+
+    // ---------- Tâche 8.3 – TDD : validation d'un quiz ----------
+
+    private Quiz validatableQuiz() {
+        Quiz quiz = existingQuiz(5L, null);
+        quiz.setTotalScore(100.0);
+        quiz.setScoreMin(50.0);
+        return quiz;
+    }
+
+    @Test
+    @DisplayName("validate règle 1 : quiz inexistant -> ResourceNotFoundException (404)")
+    void validate_shouldThrowNotFound_whenQuizIsAbsent() {
+        when(quizRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> quizService.validate(99L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("validate règle 2 : quiz déjà validé -> DuplicateResourceException (409)")
+    void validate_shouldThrowConflict_whenAlreadyValidated() {
+        Quiz quiz = validatableQuiz();
+        quiz.setValidated(true);
+        when(quizRepository.findById(5L)).thenReturn(Optional.of(quiz));
+
+        assertThatThrownBy(() -> quizService.validate(5L))
+                .isInstanceOf(DuplicateResourceException.class)
+                .hasMessage("Le quiz 5 est déjà validé");
+    }
+
+    @Test
+    @DisplayName("validate règle 3 : quiz terminé (FINISH) -> BusinessRuleException (400)")
+    void validate_shouldRefuse_whenQuizIsFinished() {
+        Quiz quiz = validatableQuiz();
+        quiz.setStatus(StatusQuiz.FINISH);
+        when(quizRepository.findById(5L)).thenReturn(Optional.of(quiz));
+
+        assertThatThrownBy(() -> quizService.validate(5L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("Un quiz terminé ne peut plus être validé");
+        assertThat(quiz.isValidated()).isFalse();
+    }
+
+    @Test
+    @DisplayName("validate règle 4 : score minimum > score total -> BusinessRuleException (400)")
+    void validate_shouldRefuse_whenScoreMinGreaterThanTotalScore() {
+        Quiz quiz = validatableQuiz();
+        quiz.setScoreMin(150.0);
+        when(quizRepository.findById(5L)).thenReturn(Optional.of(quiz));
+
+        assertThatThrownBy(() -> quizService.validate(5L))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("Le score minimum ne peut pas dépasser le score total");
+        assertThat(quiz.isValidated()).isFalse();
+    }
+
+    @Test
+    @DisplayName("validate règle 5 : succès -> validated = true et DTO renvoyé")
+    void validate_shouldMarkQuizAsValidated() {
+        Quiz quiz = validatableQuiz();
+        when(quizRepository.findById(5L)).thenReturn(Optional.of(quiz));
+
+        QuizDto dto = quizService.validate(5L);
+
+        assertThat(quiz.isValidated()).isTrue();
+        assertThat(dto.validated()).isTrue();
+        assertThat(dto.idQuiz()).isEqualTo(5L);
     }
 }
