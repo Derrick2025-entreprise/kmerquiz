@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -124,6 +125,34 @@ class SecurityIT {
     void playerDeletingCategory_shouldBeForbidden() throws Exception {
         mockMvc.perform(delete("/api/categories/1").header("Authorization", "Bearer " + playerToken()))
                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Tâche 8.3 règle 6 : un PLAYER ne peut pas valider un quiz (403), un ADMIN oui (200)")
+    void onlyAdmin_canValidateQuiz() throws Exception {
+        String player = playerToken();
+        String quiz = mockMvc.perform(post("/api/quizzes").header("Authorization", "Bearer " + player)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Quiz à valider\",\"totalScore\":100,\"scoreMin\":50,\"nbreQuestion\":5}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Integer idQuiz = JsonPath.read(quiz, "$.idQuiz");
+
+        mockMvc.perform(patch("/api/quizzes/{id}/validate", idQuiz).header("Authorization", "Bearer " + player))
+               .andExpect(status().isForbidden());
+
+        // compte administrateur créé au démarrage par AdminInitializer (valeurs de src/test/resources/application.properties)
+        String login = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"admin@kmerquiz.test\",\"password\":\"admin123\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String admin = JsonPath.read(login, "$.accessToken");
+
+        mockMvc.perform(patch("/api/quizzes/{id}/validate", idQuiz).header("Authorization", "Bearer " + admin))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.validated").value(true));
+        mockMvc.perform(patch("/api/quizzes/{id}/validate", idQuiz).header("Authorization", "Bearer " + admin))
+               .andExpect(status().isConflict());
     }
 
     @Test
