@@ -2,6 +2,8 @@ package com.exemple.kmerquiz.controllers;
 
 import com.exemple.kmerquiz.dto.QuizDto;
 import com.exemple.kmerquiz.entity.enums.StatusQuiz;
+import com.exemple.kmerquiz.exceptions.BusinessRuleException;
+import com.exemple.kmerquiz.exceptions.DuplicateResourceException;
 import com.exemple.kmerquiz.exceptions.ResourceNotFoundException;
 import com.exemple.kmerquiz.security.JwtService;
 import com.exemple.kmerquiz.security.RestAuthHandlers;
@@ -26,6 +28,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -148,6 +151,58 @@ class QuizControllerTest {
         mockMvc.perform(delete("/api/quizzes/3"))
                .andExpect(status().isNoContent());
         verify(quizService).delete(3L);
+    }
+
+    // ---------- Tâche 8.3 – TDD : PATCH /api/quizzes/{id}/validate ----------
+
+    @Test
+    @WithMockUser(authorities = "quiz:validate")
+    @DisplayName("PATCH validate : succès -> 200 avec le quiz validé")
+    void validate_shouldReturn200() throws Exception {
+        QuizDto validated = new QuizDto(5L, "Culture Cameroun", null, null, null, 100.0, 50.0, 10, null,
+                StatusQuiz.IN_STANDBY, 1L, "joueur237", 0, true);
+        when(quizService.validate(5L)).thenReturn(validated);
+
+        mockMvc.perform(patch("/api/quizzes/5/validate"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.validated").value(true));
+    }
+
+    @Test
+    @WithMockUser(authorities = "quiz:validate")
+    @DisplayName("PATCH validate : quiz inexistant -> 404")
+    void validate_shouldReturn404_whenAbsent() throws Exception {
+        when(quizService.validate(99L)).thenThrow(new ResourceNotFoundException("Quiz non trouvé avec l'id 99"));
+
+        mockMvc.perform(patch("/api/quizzes/99/validate")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(authorities = "quiz:validate")
+    @DisplayName("PATCH validate : déjà validé -> 409")
+    void validate_shouldReturn409_whenAlreadyValidated() throws Exception {
+        when(quizService.validate(5L)).thenThrow(new DuplicateResourceException("Le quiz 5 est déjà validé"));
+
+        mockMvc.perform(patch("/api/quizzes/5/validate")).andExpect(status().isConflict());
+    }
+
+    @Test
+    @WithMockUser(authorities = "quiz:validate")
+    @DisplayName("PATCH validate : quiz terminé ou scores incohérents -> 400")
+    void validate_shouldReturn400_whenBusinessRuleIsBroken() throws Exception {
+        when(quizService.validate(5L)).thenThrow(new BusinessRuleException("Un quiz terminé ne peut plus être validé"));
+
+        mockMvc.perform(patch("/api/quizzes/5/validate"))
+               .andExpect(status().isBadRequest())
+               .andExpect(jsonPath("$.message").value("Un quiz terminé ne peut plus être validé"));
+    }
+
+    @Test
+    @WithMockUser(authorities = {"quiz:read", "quiz:create", "quiz:update"})
+    @DisplayName("PATCH validate : règle 6, un PLAYER (sans quiz:validate) -> 403")
+    void validate_shouldReturn403_forPlayer() throws Exception {
+        mockMvc.perform(patch("/api/quizzes/5/validate")).andExpect(status().isForbidden());
+        verifyNoInteractions(quizService);
     }
 
     @Test
