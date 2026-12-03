@@ -23,10 +23,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Tâche 7.2 – SecurityIT. Chaque test crée son propre joueur (e-mail unique) :
- * aucun test ne dépend d'un autre ni de l'ordre d'exécution.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -46,7 +42,6 @@ class SecurityIT {
             """.formatted(email, extra);
     }
 
-    /** Inscrit un joueur et renvoie son access token. */
     private String playerToken() throws Exception {
         String body = mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(registerBody(uniqueEmail(), "")))
@@ -140,8 +135,6 @@ class SecurityIT {
 
         mockMvc.perform(patch("/api/quizzes/{id}/validate", idQuiz).header("Authorization", "Bearer " + player))
                .andExpect(status().isForbidden());
-
-        // compte administrateur créé au démarrage par AdminInitializer (valeurs de src/test/resources/application.properties)
         String login = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@kmerquiz.test\",\"password\":\"admin123\"}"))
                 .andExpect(status().isOk())

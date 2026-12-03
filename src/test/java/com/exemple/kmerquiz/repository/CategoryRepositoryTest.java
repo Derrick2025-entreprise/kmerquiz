@@ -13,11 +13,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tâche 5.2 – recherche partielle « Containing ».
- * Équivalent de findAllByPseudoUserOrEmailUserContainingIgnoreCase : dans ce projet
- * c'est CategoryRepository.findByNameContainingIgnoreCase.
- */
 @DataJpaTest
 @ActiveProfiles("test")
 class CategoryRepositoryTest {

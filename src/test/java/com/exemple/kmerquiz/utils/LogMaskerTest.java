@@ -7,11 +7,6 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tâche 3.2 – équivalent de GeneratorTest.
- * Le projet n'a pas de classe Generator (les identifiants sont des Long générés
- * par la base). On teste à la place l'autre utilitaire sans dépendance : LogMasker.
- */
 class LogMaskerTest {
 
     @Test

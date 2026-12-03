@@ -42,11 +42,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/**
- * Partie 2 – Tests unitaires de QuizService (Mockito).
- * Adaptation au projet : pas de Party ni de QuizMapper ; le créateur du quiz
- * est l'utilisateur connecté (lu dans le SecurityContext par CurrentUser).
- */
 @ExtendWith(MockitoExtension.class)
 class QuizServiceTest {
 
@@ -66,7 +61,6 @@ class QuizServiceTest {
                 100.0, 50.0, 10, LocalTime.of(0, 15), null);
     }
 
-    /** Simule l'utilisateur connecté (équivalent du idUser du DTO dans le TP). */
     private User loginAs(Long idUser, Role role) {
         User user = new User();
         user.setIdUser(idUser);
@@ -88,7 +82,6 @@ class QuizServiceTest {
         return quiz;
     }
 
-    // ---------- Tâche 2.1 ----------
 
     @Test
     @DisplayName("create : statut IN_STANDBY, date de début par défaut, créateur = utilisateur connecté")
@@ -149,8 +142,6 @@ class QuizServiceTest {
                 .isEqualTo(Sort.Direction.DESC);
     }
 
-    // ---------- Tâche 2.2 ----------
-
     @Test
     @DisplayName("create : score minimum supérieur au score total -> BusinessRuleException")
     void create_shouldThrow_whenScoreMinGreaterThanTotalScore() {
@@ -206,7 +197,6 @@ class QuizServiceTest {
         assertThat(dto.questionCount()).isEqualTo(3L);
     }
 
-    // ---------- Tâche 8.3 – TDD : validation d'un quiz ----------
 
     private Quiz validatableQuiz() {
         Quiz quiz = existingQuiz(5L, null);

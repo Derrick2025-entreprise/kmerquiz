@@ -7,11 +7,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Partie 3 – JwtService n'a besoin d'aucun mock : on l'instancie avec son constructeur.
- * Adaptation : le constructeur prend aussi la durée du refresh token et
- * generateAccessToken attend un UserPrincipal (le sujet du jeton est l'e-mail).
- */
 class JwtServiceTest {
     private static final String SECRET = "dGVzdC1zZWNyZXQta21lcnF1aXotZXN0bGMtMjAyNi1vaw==";
     private static final String OTHER_SECRET = "YXV0cmUtc2VjcmV0LXBvdXItdGVzdGVyLXNpZ25hdHVyZSEh";

@@ -17,11 +17,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Parcours complet avec de vrais jetons JWT : inscription, connexion,
- * permissions, quiz et questions.
- * N'utilise ni catégories ni difficultés pour ne pas perturber les autres tests.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 class AuthQuizFlowTests {
@@ -93,7 +88,6 @@ class AuthQuizFlowTests {
                 .andReturn().getResponse().getContentAsString();
         Integer questionId = JsonPath.read(questionBody, "$.idQuestion");
 
-        // --- quiz ---
         String quizBody = mockMvc.perform(post("/api/quizzes")
                         .header(HttpHeaders.AUTHORIZATION, bearer(playerToken))
                         .contentType(MediaType.APPLICATION_JSON).content("""
@@ -123,8 +117,6 @@ class AuthQuizFlowTests {
         mockMvc.perform(get("/api/quizzes/" + quizId).header(HttpHeaders.AUTHORIZATION, bearer(playerToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.questionCount").value(1));
-
-        // --- un autre joueur ne peut pas modifier le quiz ---
         String other = mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"pseudo\":\"joueur2\",\"email\":\"joueur2@test.cm\",\"password\":\"secret123\"}"))
                 .andExpect(status().isCreated())
@@ -135,7 +127,6 @@ class AuthQuizFlowTests {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Piraté\"}"))
                 .andExpect(status().isForbidden());
 
-        // --- un joueur n'a pas quiz:delete ; l'admin si ---
         mockMvc.perform(delete("/api/quizzes/" + quizId).header(HttpHeaders.AUTHORIZATION, bearer(playerToken)))
                 .andExpect(status().isForbidden());
 

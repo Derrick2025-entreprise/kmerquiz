@@ -30,10 +30,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Tâche 6.3 – équivalent de PartyControllerTest (le projet n'a pas de Party).
- * Nommé *WebMvcTest pour ne pas le confondre avec CategoryControllerTests, test d'intégration existant.
- */
 @WebMvcTest(CategoryController.class)
 @Import({SecurityConfig.class, RestAuthHandlers.class})
 class CategoryControllerWebMvcTest {

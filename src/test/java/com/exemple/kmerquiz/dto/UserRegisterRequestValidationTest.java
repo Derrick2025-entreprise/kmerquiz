@@ -15,11 +15,6 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tâche 4.2 – équivalent de UserRequestDTO : UserRegisterRequest.
- * Contraintes réelles : @NotBlank pseudo, @NotBlank @Email email, @NotBlank @Size(min = 6) password.
- * Le pseudo et le téléphone n'ont pas de contrainte de longueur dans ce projet.
- */
 class UserRegisterRequestValidationTest {
     private static Validator validator;
 
