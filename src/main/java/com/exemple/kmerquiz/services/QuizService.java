@@ -11,6 +11,7 @@ import com.exemple.kmerquiz.entity.QuizQuestionId;
 import com.exemple.kmerquiz.entity.User;
 import com.exemple.kmerquiz.entity.enums.StatusQuiz;
 import com.exemple.kmerquiz.exceptions.BusinessRuleException;
+import com.exemple.kmerquiz.exceptions.DuplicateResourceException;
 import com.exemple.kmerquiz.exceptions.ResourceNotFoundException;
 import com.exemple.kmerquiz.repository.QuizQuestionRepository;
 import com.exemple.kmerquiz.repository.QuizRepository;
@@ -92,6 +93,23 @@ public class QuizService {
         checkCanEdit(quiz);
         apply(quiz, request);
         log.info("Quiz modifié idQuiz={}", id);
+        return toDto(quiz);
+    }
+
+    public QuizDto validate(Long id) {
+        Quiz quiz = findQuiz(id);
+        if (quiz.isValidated()) {
+            throw new DuplicateResourceException("Le quiz " + id + " est déjà validé");
+        }
+        if (quiz.getStatus() == StatusQuiz.FINISH) {
+            throw new BusinessRuleException("Un quiz terminé ne peut plus être validé");
+        }
+        if (quiz.getScoreMin() != null && quiz.getTotalScore() != null
+                && quiz.getScoreMin() > quiz.getTotalScore()) {
+            throw new BusinessRuleException("Le score minimum ne peut pas dépasser le score total");
+        }
+        quiz.setValidated(true);
+        log.info("Quiz validé idQuiz={}", id);
         return toDto(quiz);
     }
 
@@ -220,6 +238,7 @@ public class QuizService {
                 q.getStatus(),
                 creator == null ? null : creator.getIdUser(),
                 creator == null ? null : creator.getPseudo(),
-                q.getIdQuiz() == null ? 0 : quizQuestionRepository.countByQuizId(q.getIdQuiz()));
+                q.getIdQuiz() == null ? 0 : quizQuestionRepository.countByQuizId(q.getIdQuiz()),
+                q.isValidated());
     }
 }
