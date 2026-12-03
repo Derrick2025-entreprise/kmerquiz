@@ -9,6 +9,7 @@ import com.exemple.kmerquiz.services.QuizService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -48,6 +49,13 @@ public class QuizController {
     @PutMapping("/{id}")
     public QuizDto update(@PathVariable Long id, @Valid @RequestBody QuizRequest request) {
         return quizService.update(id, request);
+    }
+
+    /** Validation d'un quiz : réservée aux administrateurs (permission quiz:validate). */
+    @PatchMapping("/{id}/validate")
+    @PreAuthorize("hasAuthority('quiz:validate')")
+    public QuizDto validate(@PathVariable Long id) {
+        return quizService.validate(id);
     }
 
     @DeleteMapping("/{id}")
