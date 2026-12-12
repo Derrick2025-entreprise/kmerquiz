@@ -1,0 +1,7 @@
+target/
+logs/
+.idea/
+.git/
+*.zip
+.env
+secrets.properties

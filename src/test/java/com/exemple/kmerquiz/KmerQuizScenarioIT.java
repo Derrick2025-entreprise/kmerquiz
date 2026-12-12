@@ -37,8 +37,10 @@ class KmerQuizScenarioIT {
                 .andReturn().getResponse().getContentAsString();
         String token = JsonPath.read(reg, "$.accessToken");
         Integer idUser = JsonPath.read(reg, "$.user.idUser");
+        // Score total plus élevé que celui des quiz créés par les autres IT (même base H2) :
+        // le top 1 est déterministe quel que soit l'ordre d'exécution des classes de test.
         String quiz = """
-            {"title":"Capitales africaines","totalScore":100,"scoreMin":40,
+            {"title":"Capitales africaines","totalScore":1000,"scoreMin":40,
              "nbreQuestion":10,"time":"00:15:00"}
             """;
         mockMvc.perform(post("/api/quizzes").header("Authorization", "Bearer " + token)
