@@ -28,7 +28,19 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.exemple.kmerquiz.security.Permission.*;
+import static com.exemple.kmerquiz.security.Permission.CATEGORY_CREATE;
+import static com.exemple.kmerquiz.security.Permission.CATEGORY_DELETE;
+import static com.exemple.kmerquiz.security.Permission.CATEGORY_READ;
+import static com.exemple.kmerquiz.security.Permission.CATEGORY_UPDATE;
+import static com.exemple.kmerquiz.security.Permission.QUESTION_CREATE;
+import static com.exemple.kmerquiz.security.Permission.QUESTION_DELETE;
+import static com.exemple.kmerquiz.security.Permission.QUESTION_READ;
+import static com.exemple.kmerquiz.security.Permission.QUESTION_UPDATE;
+import static com.exemple.kmerquiz.security.Permission.QUIZ_CREATE;
+import static com.exemple.kmerquiz.security.Permission.QUIZ_DELETE;
+import static com.exemple.kmerquiz.security.Permission.QUIZ_READ;
+import static com.exemple.kmerquiz.security.Permission.QUIZ_UPDATE;
+import static com.exemple.kmerquiz.security.Permission.USER_READ;
 
 
 @Configuration
@@ -59,7 +71,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasAuthority(USER_READ.getPermission())
                         .requestMatchers(HttpMethod.GET, "/api/users/*").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/**").hasAuthority(CATEGORY_READ.getPermission())
+                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/**")
+                                .hasAuthority(CATEGORY_READ.getPermission())
                         .requestMatchers(HttpMethod.POST, "/api/categories").hasAuthority(CATEGORY_CREATE.getPermission())
                         .requestMatchers(HttpMethod.PUT, "/api/categories/**").hasAuthority(CATEGORY_UPDATE.getPermission())
                         .requestMatchers(HttpMethod.DELETE, "/api/categories/**").hasAuthority(CATEGORY_DELETE.getPermission())
