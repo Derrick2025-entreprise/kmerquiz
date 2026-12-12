@@ -135,6 +135,21 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- TP DevOps 1.2.1 : linting Checkstyle (règles maison), bloquant dès la phase validate -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>config/checkstyle/checkstyle.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <failOnViolation>true</failOnViolation>
+                    <violationSeverity>error</violationSeverity>
+                </configuration>
+                <executions>
+                    <execution><id>lint</id><phase>validate</phase><goals><goal>check</goal></goals></execution>
+                </executions>
+            </plugin>
             <!-- Partie 8.2 : couverture JaCoCo, règle bloquante à 70 % des lignes sur les services -->
             <plugin>
                 <groupId>org.jacoco</groupId>
