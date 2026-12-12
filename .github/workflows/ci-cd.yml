@@ -35,3 +35,73 @@ jobs:
         with:
           name: kmerquiz-jar
           path: target/*.jar
+
+  docker:
+    name: Image Docker
+    needs: build-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.name.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/kmerquiz:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.name.outputs.image }}
+
+  deploy-staging:
+    name: Déploiement staging
+    needs: docker
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.kmerquiz.example.cm
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /opt/kmerquiz-staging
+            sed -i "s|^APP_IMAGE=.*|APP_IMAGE=${{ needs.docker.outputs.image }}|" .env
+            grep -q '^APP_IMAGE=' .env || echo "APP_IMAGE=${{ needs.docker.outputs.image }}" >> .env
+            docker compose pull app && docker compose up -d
+            for i in $(seq 1 20); do curl -fs http://127.0.0.1:8010/actuator/health && exit 0; sleep 6; done
+            echo "Le staging ne répond pas" && docker compose logs --tail=100 app && exit 1
+
+  deploy-production:
+    name: Déploiement production
+    needs: [docker, deploy-staging]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://api.kmerquiz.example.cm
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /opt/kmerquiz-prod
+            grep '^APP_IMAGE=' .env > .previous-image || true
+            sed -i "s|^APP_IMAGE=.*|APP_IMAGE=${{ needs.docker.outputs.image }}|" .env
+            grep -q '^APP_IMAGE=' .env || echo "APP_IMAGE=${{ needs.docker.outputs.image }}" >> .env
+            docker compose pull app && docker compose up -d
+            for i in $(seq 1 20); do curl -fs http://127.0.0.1:8009/actuator/health && exit 0; sleep 6; done
+            echo "Échec : retour à la version précédente"
+            [ -s .previous-image ] && sed -i "s|^APP_IMAGE=.*|$(cat .previous-image)|" .env && docker compose up -d
+            exit 1
