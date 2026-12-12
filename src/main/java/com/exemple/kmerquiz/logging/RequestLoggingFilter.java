@@ -34,9 +34,13 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             String query = request.getQueryString() == null ? "" : "?" + request.getQueryString();
             String msg = "HTTP {} {}{} -> {} ({} ms) ip={}";
             Object[] args = {request.getMethod(), request.getRequestURI(), query, status, ms, request.getRemoteAddr()};
-            if (status >= 500)      log.error(msg, args);
-            else if (status >= 400) log.warn(msg, args);
-            else                    log.info(msg, args);
+            if (status >= 500) {
+                log.error(msg, args);
+            } else if (status >= 400) {
+                log.warn(msg, args);
+            } else {
+                log.info(msg, args);
+            }
         }
     }
 }
